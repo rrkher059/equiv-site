@@ -1,20 +1,103 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#000000"><meta name="description" content="Equiv is a deterministic concurrency and invariant verifier for TypeScript and PostgreSQL."><title>Equiv</title>
-<link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Equiv is a deterministic concurrency and invariant verifier for TypeScript and PostgreSQL.">
+  <title>Equiv</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="topbar wrap"><a class="brand" href="#top" aria-label="Equiv home">equiv</a><span class="release"><a href="LICENSE">MIT</a> · Pre-alpha</span><nav aria-label="Main navigation">
-<a class="github-link" href="about:blank"><svg class="github-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .6a7.4 7.4 0 0 0-2.34 14.42c.37.07.5-.16.5-.36v-1.4c-2.05.45-2.48-.87-2.48-.87-.34-.85-.82-1.08-.82-1.08-.67-.46.05-.45.05-.45.74.05 1.13.76 1.13.76.66 1.12 1.72.8 2.14.61.07-.48.26-.8.47-.99-1.64-.19-3.37-.82-3.37-3.65 0-.81.29-1.47.76-1.99-.08-.19-.33-.94.07-1.96 0 0 .62-.2 2.04.76a7.1 7.1 0 0 1 3.72 0c1.42-.96 2.04-.76 2.04-.76.4 1.02.15 1.77.07 1.96.48.52.76 1.18.76 1.99 0 2.84-1.73 3.46-3.38 3.64.27.23.5.68.5 1.37v2.03c0 .2.14.43.51.36A7.4 7.4 0 0 0 8 .6Z"/></svg>GitHub</a>
-<a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=rrkher059%40gmail.com" target="_blank" rel="noopener noreferrer">Contact</a></nav></header>
-<main id="top" class="wrap"><section class="hero" aria-label="Equiv"><div class="hero-mark" aria-label="Equiv">equiv<span class="mark-rule" aria-hidden="true">/</span></div><p class="lede">Equiv is a deterministic concurrency and invariant verifier for TypeScript + PostgreSQL. It runs your existing Vitest handlers through a Postgres wire proxy, explores dangerous SQL interleavings, and hands your coding agent the exact 6-line trace to fix it.</p><div class="actions"><div class="cli" aria-label="Install command"><code>npx equiv check</code><button class="copy" type="button" aria-label="Copy npx equiv check to clipboard" data-copy="npx equiv check">Copy</button></div><a class="button" href="about:blank">View on GitHub <span aria-hidden="true">↗</span></a></div></section>
-<section class="trace-section" aria-label="Example trace"><div class="section-label"><h2 class="visually-hidden">Example trace</h2><span>Example trace</span></div><div class="terminal" role="region" aria-label="Example Equiv bug trace"><div class="terminal-head"><span class="verdict bug">BUG</span><span>confirmed 3/3 replays in 4.2s</span></div><p class="invariant">Invariant broken: one refund per order</p><pre><code>  1. [Actor A]  SELECT refunded FROM orders WHERE id = $1   -&gt; false
+  <header class="topbar wrap">
+    <a class="brand" href="#top" aria-label="Equiv home">equiv</a>
+    <span class="release"><a href="LICENSE">MIT</a> · Pre-alpha</span>
+    <nav aria-label="Main navigation">
+      <a class="github-link" href="about:blank"><svg class="github-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .6a7.4 7.4 0 0 0-2.34 14.42c.37.07.5-.16.5-.36v-1.4c-2.05.45-2.48-.87-2.48-.87-.34-.85-.82-1.08-.82-1.08-.67-.46.05-.45.05-.45.74.05 1.13.76 1.13.76.66 1.12 1.72.8 2.14.61.07-.48.26-.8.47-.99-1.64-.19-3.37-.82-3.37-3.65 0-.81.29-1.47.76-1.99-.08-.19-.33-.94.07-1.96 0 0 .62-.2 2.04.76a7.1 7.1 0 0 1 3.72 0c1.42-.96 2.04-.76 2.04-.76.4 1.02.15 1.77.07 1.96.48.52.76 1.18.76 1.99 0 2.84-1.73 3.46-3.38 3.64.27.23.5.68.5 1.37v2.03c0 .2.14.43.51.36A7.4 7.4 0 0 0 8 .6Z"/></svg>GitHub</a>
+      <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=rrkher059%40gmail.com" target="_blank" rel="noopener noreferrer">Contact</a>
+    </nav>
+  </header>
+
+  <main id="top" class="wrap">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-mark" aria-label="Equiv">equiv<span class="mark-rule" aria-hidden="true">/</span></div>
+      <p class="lede">Equiv is a deterministic concurrency and invariant verifier for TypeScript + PostgreSQL. It runs your existing Vitest handlers through a Postgres wire proxy, explores dangerous SQL interleavings, and hands your coding agent the exact 6-line trace to fix it.</p>
+      <div class="actions">
+        <div class="cli" aria-label="Install command">
+          <code>npx equiv check</code>
+          <button class="copy" type="button" aria-label="Copy npx equiv check to clipboard" data-copy="npx equiv check">Copy</button>
+        </div>
+        <a class="button" href="https://github.com/equiv" rel="noreferrer">View on GitHub <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
+    <section class="trace-section" aria-labelledby="trace-heading">
+      <div class="section-label"><h2 id="trace-heading" class="visually-hidden">Example trace</h2><span>Example trace</span></div>
+      <div class="terminal" role="region" aria-label="Example Equiv bug trace">
+        <div class="terminal-head"><span class="verdict bug">BUG</span><span>confirmed 3/3 replays in 4.2s</span></div>
+        <p class="invariant">Invariant broken: one refund per order</p>
+        <pre><code>  1. [Actor A]  SELECT refunded FROM orders WHERE id = $1   -&gt; false
   2. [Actor B]  SELECT refunded FROM orders WHERE id = $1   -&gt; false
   3. [Actor A]  UPDATE orders SET refunded = true ...       -&gt; COMMIT
-  4. [Actor B]  UPDATE orders SET refunded = true ...       -&gt; COMMIT</code></pre><p class="replay">Replay saved: <code>.equiv/double-refund.equiv</code></p><p class="hint">Fix hint: lock the row with <code>SELECT ... FOR UPDATE</code> before checking state.</p></div><div id="demo-slot" class="demo-slot" aria-label="Video placeholder"><p>60s MCP + Cursor/Claude demo — drop video/GIF here</p></div></section>
-<section class="how" aria-label="Technical sequence"><article class="how-row how-row-one"><span class="row-number">1</span><div><h3>Wire-Level Determinism</h3><p><code>node:net</code> PostgreSQL wire proxy (~0.07 ms/statement measured overhead on PG 16 &amp; 18) with no LLM ever deciding a verdict.</p></div></article><article class="how-row how-row-two"><span class="row-number">2</span><div><h3>Zero False Positives</h3><p>Every failure must reproduce 3/3 times on isolated database clones before Equiv reports <span class="verdict bug">BUG</span>. Anything uncertain reports <span class="verdict inconclusive">INCONCLUSIVE</span>.</p></div></article><article class="how-row how-row-three"><span class="row-number">3</span><div><h3>Built for Coding Agents</h3><p>Exposes <code>equiv_check</code> and <code>equiv_replay</code> over MCP so agents self-correct race conditions and idempotency bugs before a human reviews the PR.</p></div></article></section>
-<section id="limits" class="scope" aria-label="Supported environments and limits"><div class="scope-grid"><div class="scope-column"><h3>What's Supported</h3><ul><li>TypeScript + Node 24+</li><li><code>node-postgres</code> / Drizzle / Kysely / Prisma <code>adapter-pg</code></li><li>PostgreSQL 16 &amp; 18</li><li>No telemetry; runs 100% locally</li></ul></div><div class="scope-column limits-column"><h3>Known Limits</h3><p>Pre-alpha. Support is limited to the listed TypeScript, driver, and PostgreSQL versions.</p><a href="docs/">Read known limits <span aria-hidden="true">↗</span></a></div></div></section></main>
-<footer class="footer wrap"><a href="LICENSE">MIT License</a><a class="github-link" href="about:blank"><svg class="github-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .6a7.4 7.4 0 0 0-2.34 14.42c.37.07.5-.16.5-.36v-1.4c-2.05.45-2.48-.87-2.48-.87-.34-.85-.82-1.08-.82-1.08-.67-.46.05-.45.05-.45.74.05 1.13.76 1.13.76.66 1.12 1.72.8 2.14.61.07-.48.26-.8.47-.99-1.64-.19-3.37-.82-3.37-3.65 0-.81.29-1.47.76-1.99-.08-.19-.33-.94.07-1.96 0 0 .62-.2 2.04.76a7.1 7.1 0 0 1 3.72 0c1.42-.96 2.04-.76 2.04-.76.4 1.02.15 1.77.07 1.96.48.52.76 1.18.76 1.99c0 2.84-1.73 3.46-3.38 3.64.27.23.5.68.5 1.37v2.03c0 .2.14.43.51.36A7.4 7.4 0 0 0 8 .6Z"/></svg>GitHub</a><a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=rrkher059%40gmail.com" target="_blank" rel="noopener noreferrer">Contact the author</a><span class="copyright">© 2026 Equiv</span></footer>
-<script>const copyButton=document.querySelector('.copy');copyButton.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(copyButton.dataset.copy);copyButton.textContent='Copied';}catch{copyButton.textContent='Copy unavailable';}window.setTimeout(()=>{copyButton.textContent='Copy';},1600);});</script>
-</body></html>
+  4. [Actor B]  UPDATE orders SET refunded = true ...       -&gt; COMMIT</code></pre>
+        <p class="replay">Replay saved: <code>.equiv/double-refund.equiv</code></p>
+        <p class="hint">Fix hint: lock the row with <code>SELECT ... FOR UPDATE</code> before checking state.</p>
+      </div>
+      <div id="demo-slot" class="demo-slot" aria-label="Video placeholder">
+        <p>60s MCP + Cursor/Claude demo — drop video/GIF here</p>
+      </div>
+    </section>
+
+    <section class="how" aria-labelledby="how-heading">
+      <article class="how-row how-row-one">
+        <span class="row-number">1</span>
+        <div><h3>Wire-Level Determinism</h3><p><code>node:net</code> PostgreSQL wire proxy (~0.07 ms/statement measured overhead on PG 16 &amp; 18) with no LLM ever deciding a verdict.</p></div>
+      </article>
+      <article class="how-row how-row-two">
+        <span class="row-number">2</span>
+        <div><h3>Zero False Positives</h3><p>Every failure must reproduce 3/3 times on isolated database clones before Equiv reports <span class="verdict bug">BUG</span>. Anything uncertain reports <span class="verdict inconclusive">INCONCLUSIVE</span>.</p></div>
+      </article>
+      <article class="how-row how-row-three">
+        <span class="row-number">3</span>
+        <div><h3>Built for Coding Agents</h3><p>Exposes <code>equiv_check</code> and <code>equiv_replay</code> over MCP so agents self-correct race conditions and idempotency bugs before a human reviews the PR.</p></div>
+      </article>
+    </section>
+
+    <section id="limits" class="scope" aria-labelledby="scope-heading">
+      <h2 id="scope-heading" class="section-title visually-hidden">Project scope</h2>
+      <div class="scope-grid">
+        <div class="scope-column">
+          <h3>What's Supported</h3>
+          <ul>
+            <li>TypeScript + Node 24+</li>
+            <li><code>node-postgres</code> / Drizzle / Kysely / Prisma <code>adapter-pg</code></li>
+            <li>PostgreSQL 16 &amp; 18</li>
+            <li>No telemetry; runs 100% locally</li>
+          </ul>
+        </div>
+        <div class="scope-column limits-column">
+          <h3>Known Limits</h3>
+          <p>Pre-alpha. Support is limited to the listed TypeScript, driver, and PostgreSQL versions.</p>
+          <a href="docs/">Read known limits <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer wrap">
+    <a href="LICENSE">MIT License</a>
+    <a class="github-link" href="about:blank"><svg class="github-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .6a7.4 7.4 0 0 0-2.34 14.42c.37.07.5-.16.5-.36v-1.4c-2.05.45-2.48-.87-2.48-.87-.34-.85-.82-1.08-.82-1.08-.67-.46.05-.45.05-.45.74.05 1.13.76 1.13.76.66 1.12 1.72.8 2.14.61.07-.48.26-.8.47-.99-1.64-.19-3.37-.82-3.37-3.65 0-.81.29-1.47.76-1.99-.08-.19-.33-.94.07-1.96 0 0 .62-.2 2.04.76a7.1 7.1 0 0 1 3.72 0c1.42-.96 2.04-.76 2.04-.76.4 1.02.15 1.77.07 1.96.48.52.76 1.18.76 1.99 0 2.84-1.73 3.46-3.38 3.64.27.23.5.68.5 1.37v2.03c0 .2.14.43.51.36A7.4 7.4 0 0 0 8 .6Z"/></svg>GitHub</a>
+    <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=rrkher059%40gmail.com" target="_blank" rel="noopener noreferrer">Contact the author</a>
+    <span class="copyright">© 2026 Equiv</span>
+  </footer>
+  <script>
+    const copyButton = document.querySelector('.copy');
+    copyButton.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(copyButton.dataset.copy); copyButton.textContent = 'Copied'; }
+      catch { copyButton.textContent = 'Copy unavailable'; }
+      window.setTimeout(() => { copyButton.textContent = 'Copy'; }, 1600);
+    });
+  </script>
+</body>
+</html>

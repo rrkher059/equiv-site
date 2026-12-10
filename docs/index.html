@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Equiv documentation: supported environments, verification behavior, and known limits.">
+  <title>Equiv Docs</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <header class="topbar wrap">
+    <a class="brand" href="../index.html" aria-label="Equiv home">equiv</a>
+    <span class="release">DOCUMENTATION</span>
+    <nav aria-label="Main navigation"><a href="../index.html">Home</a></nav>
+  </header>
+  <main class="wrap docs-main">
+    <p class="docs-kicker">Equiv / Reference</p>
+    <h1 class="docs-title">Known limits</h1>
+    <p class="docs-intro">Equiv checks TypeScript backend handlers that use PostgreSQL. This page describes the stated compatibility boundary and the limits to keep in mind while evaluating a result.</p>
+
+    <section class="docs-section" aria-labelledby="supported">
+      <h2 id="supported">Supported environment</h2>
+      <dl class="spec-list">
+        <div><dt>Runtime</dt><dd>TypeScript on Node.js 24 or later</dd></div>
+        <div><dt>Database</dt><dd>PostgreSQL 16 and 18</dd></div>
+        <div><dt>Drivers and query layers</dt><dd><code>node-postgres</code>, Drizzle, Kysely, and Prisma using <code>adapter-pg</code></dd></div>
+        <div><dt>Execution</dt><dd>Runs locally. No telemetry.</dd></div>
+      </dl>
+    </section>
+
+    <section class="docs-section" aria-labelledby="verdicts">
+      <h2 id="verdicts">Interpreting a result</h2>
+      <p><span class="verdict bug">BUG</span> means a failing invariant reproduced on all three isolated database-clone replays.</p>
+      <p><span class="verdict inconclusive">INCONCLUSIVE</span> means Equiv could not confirm the failure reliably. Treat it as unresolved, not as a clean result.</p>
+      <p>A saved replay trace records the statement ordering Equiv observed. Use it to inspect the interleaving and reproduce the issue while changing the handler.</p>
+    </section>
+
+    <section class="docs-section" aria-labelledby="scope">
+      <h2 id="scope">Scope notes</h2>
+      <ul>
+        <li>Compatibility outside the runtime, PostgreSQL versions, and driver integrations listed above is not stated here.</li>
+        <li>Equiv focuses on concurrency and invariant failures visible through the supported PostgreSQL path; it is not a general correctness or security proof.</li>
+        <li>Pre-alpha software may change. Review traces and application behavior before relying on a result.</li>
+      </ul>
+    </section>
+
+    <p class="docs-back"><a href="../index.html">← Back to Equiv</a></p>
+  </main>
+  <footer class="footer wrap"><span>Equiv / Documentation</span><span class="copyright">© 2026 Equiv</span></footer>
+</body>
+</html>
