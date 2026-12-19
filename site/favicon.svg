@@ -1,5 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" fill="#000"/>
-  <text x="11" y="45" fill="#f4f4f5" font-family="SFMono-Regular,Consolas,monospace" font-size="40" font-weight="600">e</text>
-  <path d="M48 22h4L42 42h-4z" fill="#a1a1aa"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <!-- Subtle dark-mode metallic gradient -->
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#18181b" />
+      <stop offset="100%" stop-color="#09090b" />
+    </linearGradient>
+    
+    <!-- Crisp white-to-silver gradient for the S -->
+    <linearGradient id="s-grad" x1="16" y1="16" x2="44" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#d4d4d8" />
+    </linearGradient>
+  </defs>
+
+  <!-- Modern Squircle Background -->
+  <rect width="64" height="64" rx="16" fill="url(#bg-grad)" />
+  
+  <!-- Subtle inner glass border -->
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="15.25" stroke="#ffffff" stroke-opacity="0.12" stroke-width="1.5" />
+
+  <!-- Custom Geometric "S" Path (Font-independent) -->
+  <path d="M35.5 23.5C35.5 20.5 32.5 19 27.5 19C22.5 19 19.5 21 19.5 24.5C19.5 28 22.5 29.5 28 30.8C33.5 32.1 36.5 34 36.5 38.5C36.5 43 32.5 45.5 26.5 45.5C20.5 45.5 17.5 43 17.5 39.5" 
+        stroke="url(#s-grad)" 
+        stroke-width="5.5" 
+        stroke-linecap="round" 
+        stroke-linejoin="round" />
+
+  <!-- Refined Forward-Slash Tech Accent -->
+  <path d="M47.5 20H51.5L42.5 44H38.5L47.5 20Z" fill="#71717a" />
 </svg>
