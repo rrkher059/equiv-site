@@ -2,8 +2,7 @@
 // recheck are from the refund demo's first recorded agent run (2026-12-18).
 const scenarios = [
   {
-    heading: 'The ordinary tests pass.',
-    story: 'B finishes before A starts. When A reads the order, it’s already marked refunded. Only one refund is recorded.',
+    story: 'The ordinary tests pass because B finishes before A starts. When A reads the order, it’s already marked refunded. Only one refund is recorded.',
     events: [
       ['B', 'Read', 'B sees a paid order.'],
       ['B', 'Insert', 'B records the first refund.', 1],
@@ -12,7 +11,6 @@ const scenarios = [
     ],
   },
   {
-    heading: 'Both requests see a paid order.',
     story: 'B records a refund. Before B updates the order, A reads “paid” and refunds it again. Seria reproduced the failure in all three replays.',
     events: [
       ['B', 'Read', 'B sees a paid order.'],
@@ -24,8 +22,7 @@ const scenarios = [
     ],
   },
   {
-    heading: 'Only one request can claim the order.',
-    story: 'A coding agent combined the conditional update and refund insert in one statement. It reran the check. Neither of the two schedules produced a duplicate.',
+    story: 'A coding agent combined the conditional update and refund insert in one statement. It reran the check. Neither of the two schedules explored produced a duplicate.',
     events: [
       ['B', 'Claim', 'B claims the paid order and inserts a refund atomically.', 1, true],
       ['A', 'Claim', 'A finds no paid order to claim. No refund is inserted.', 1, true],
@@ -33,29 +30,6 @@ const scenarios = [
     ],
   },
 ];
-
-// Join consecutive statements in execution order, including switches between lanes.
-const pathLayer = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-pathLayer.setAttribute('aria-hidden', 'true');
-
-function connectSteps() {
-  const nodes = [...tracks.querySelectorAll('button')];
-  const vertical = getComputedStyle(tracks).gridTemplateRows.split(' ').length > 2;
-  const points = nodes.map(node => [
-    node.offsetLeft + node.offsetWidth / 2,
-    node.offsetTop + node.offsetHeight / 2,
-  ]);
-  pathLayer.replaceChildren();
-  points.slice(1).forEach(([x, y], i) => {
-    const [startX, startY] = points[i];
-    const link = document.createElementNS(pathLayer.namespaceURI, 'path');
-    const dx = vertical ? 0 : (x - startX) * 0.75;
-    const dy = vertical ? (y - startY) * 0.8 : 0;
-    link.setAttribute('d', `M${startX} ${startY} C${startX+dx} ${startY+dy} ${x-dx} ${y-dy} ${x} ${y}`);
-    link.setAttribute('class', nodes[i].className);
-    pathLayer.append(link);
-  });
-}
 
 const get = id => document.getElementById(id);
 const modes = document.querySelector('.modes');
@@ -79,9 +53,6 @@ function render() {
     node.setAttribute('aria-current', String(i === cursor));
     node.classList.toggle('pending', i > cursor);
   });
-  [...pathLayer.children].forEach((link, i) => {
-    link.classList.toggle('reached', i < cursor);
-  });
   previous.setAttribute('aria-disabled', String(cursor === 0));
   next.setAttribute('aria-disabled', String(cursor === events.length - 1));
   play.dataset.playing = Boolean(timer);
@@ -103,32 +74,25 @@ function seek(index) {
 function selectScenario(index) {
   const scenario = scenarios[index];
   events = scenario.events;
-  get('outcome').textContent = scenario.heading;
   get('story').textContent = scenario.story;
   modes.querySelectorAll('button').forEach((button, i) => {
     button.setAttribute('aria-pressed', String(index === i));
   });
 
-  tracks.style.setProperty('--steps', events.length);
-  tracks.replaceChildren(pathLayer);
-  for (const lane of ['A', 'B']) {
-    const label = document.createElement('span');
-    label.className = lane;
-    label.textContent = lane;
-    label.title = 'Request ' + lane;
-    tracks.append(label);
-  }
+  tracks.replaceChildren();
   events.forEach(([lane, action, description], i) => {
     const node = document.createElement('button');
     node.className = lane;
-    node.style.setProperty('--index', i + 2);
-    node.textContent = action;
-    node.dataset.number = '0' + (i + 1);
-    node.setAttribute('aria-label', action + ', step ' + (i + 1) + '. ' + description);
+    const [, , , refunds = 0, refunded] = events[i];
+    for (const text of ['0' + (i + 1), lane, action, refunded ? 'refunded' : 'paid', refunds]) {
+      const cell = document.createElement('span');
+      cell.textContent = text;
+      node.append(cell);
+    }
+    node.setAttribute('aria-description', description);
     node.addEventListener('click', () => seek(i));
     tracks.append(node);
   });
-  connectSteps();
   seek(events.length - 1);
 }
 
@@ -161,7 +125,62 @@ document.querySelectorAll('[data-step]').forEach(link => {
 modes.hidden = false;
 document.querySelector('.player').hidden = false;
 selectScenario(1);
-new ResizeObserver(() => {
-  connectSteps();
-  render();
-}).observe(tracks);
+
+// Each branch consumes the next statement of one request. No branch
+// reorders a request internally. These are model schedules, not run results.
+function schedules(a, b, prefix = '') {
+  if (!a || !b) return [prefix + 'A'.repeat(a) + 'B'.repeat(b)];
+  return [...schedules(a - 1, b, prefix + 'A'), ...schedules(a, b - 1, prefix + 'B')];
+}
+
+function drawMatrix(svg, orders, width, height, gap) {
+  for (const [x, order] of orders.entries()) {
+    const column = document.createElementNS(svg.namespaceURI, 'path');
+    const blocks = [...order].map((actor, y) => actor === 'A'
+      ? `M${x * width} ${y * height}h${width - gap}v${height - gap}h-${width - gap}Z`
+      : '');
+    column.setAttribute('d', blocks.join(''));
+    svg.append(column);
+  }
+}
+
+const plot = document.querySelector('.plot');
+const chart = plot.querySelector('svg');
+const slider = plot.querySelector('input');
+const label = document.querySelector('.matrix output');
+const orders = schedules(3, 3);
+drawMatrix(chart, orders, 34, 56, 3);
+drawMatrix(document.querySelector('.endpaper'), schedules(4, 4), 16, 16, 2);
+
+function inspect() {
+  const index = slider.valueAsNumber - 1;
+  const text = orders[index].split('').join(' ');
+  slider.setAttribute('aria-valuetext', `Schedule ${index + 1} of 20, ${text}`);
+  label.textContent = String(index + 1).padStart(2, '0') + ' / 20    ' + text;
+  for (const [i, column] of [...chart.children].entries()) {
+    column.classList.toggle('selected', i === index);
+  }
+  plot.style.setProperty('--column', index);
+}
+
+// The recorded requests identify a column independently of display order.
+const recorded = scenarios[1].events.map(([actor]) => actor).join('');
+document.querySelector('.recorded').addEventListener('click', () => {
+  slider.value = orders.indexOf(recorded) + 1;
+  inspect();
+  slider.focus({ preventScroll: true });
+});
+// A tapped range control does not retain focus in every mobile browser.
+document.addEventListener('pointerdown', event => {
+  plot.classList.toggle('touched', event.pointerType !== 'mouse' && event.target === slider);
+});
+slider.addEventListener('input', inspect);
+slider.addEventListener('pointermove', event => {
+  if (event.pointerType !== 'mouse' || event.buttons) return;
+  const next = 1 + Math.floor(event.offsetX * orders.length / slider.clientWidth);
+  if (next !== slider.valueAsNumber) {
+    slider.value = next;
+    inspect();
+  }
+});
+inspect();

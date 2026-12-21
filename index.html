@@ -4,94 +4,99 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Seria — Concurrency testing for TypeScript and PostgreSQL</title>
-  <meta name="description" content="Find and replay race conditions in TypeScript backends. See how two requests can refund one order twice, and how a coding agent repaired the example.">
-  <meta name="theme-color" content="#10100f">
+  <meta name="description" content="Seria explores PostgreSQL statement orderings, checks application-defined invariants and reproduces race conditions in TypeScript backends.">
+  <meta name="theme-color" content="#f8f6ef">
   <link rel="canonical" href="https://seria.dev/">
   <meta property="og:title" content="Seria — Concurrency testing for TypeScript and PostgreSQL">
   <meta property="og:description" content="Find and replay race conditions in TypeScript backends. See how two requests can refund one order twice, and how a coding agent repaired the example.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://seria.dev/">
   <meta property="og:image" content="https://seria.dev/share.png">
-  <meta property="og:image:alt" content="Seria. One order. Two refunds. Two interleaved request paths.">
+  <meta property="og:image:alt" content="Seria and a matrix of twenty possible schedules for two three-step requests.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
-  <script type="module" src="/paths.js"></script>
   <script type="module" src="/race.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="wrap">
-    <a href="/" class="brand"><img src="/seria.svg" width="108" height="30" alt="Seria home"></a>
+  <header>
+    <a class="home" href="/" aria-label="Seria home, pre-alpha">
+      <img src="/symbol.svg" width="32" height="32" alt="">
+      <span>Pre-alpha</span>
+    </a>
     <nav aria-label="Main">
-      <a href="/#race">Demo</a>
-      <a href="/#how">How it works</a>
-      <a href="/docs/">Docs</a>
+      <a href="/#race">Example</a>
+      <a href="/docs/">Reference</a>
+      <a class="access" href="/#access">Early access <span aria-hidden="true">↓</span></a>
     </nav>
-    <a class="access" href="/#access">Early access <span aria-hidden="true">↗</span></a>
   </header>
-  <main id="main" class="wrap">
-    <section class="hero">
-      <div class="intro">
-        <h1>One order.<br>Two refunds.</h1>
-        <p>Seria finds race conditions in TypeScript and PostgreSQL. Get a reproducible trace for you and your coding agent.</p>
-        <div class="actions">
-          <a class="primary" href="#access">Become a design partner <span aria-hidden="true">↗</span></a>
-          <a href="#race">See the race <span aria-hidden="true">↓</span></a>
+  <main id="main">
+    <div class="masthead spread">
+      <img class="wordmark" src="/seria.svg" alt="Seria" width="614" height="198">
+      <figure class="matrix">
+        <div class="plot">
+          <svg role="img" aria-label="Twenty possible interleavings of two requests with three statements each" viewBox="0 0 677 333"></svg>
+          <input type="range" id="ordering" min="1" max="20" value="17" aria-label="Inspect a schedule" aria-describedby="key">
         </div>
-      </div>
-      <div class="threads">
-        <canvas aria-hidden="true"></canvas>
-        <a class="tag b" href="#trace" data-step="1" aria-label="B / Insert — inspect the first refund">B / INSERT</a>
-        <a class="tag a" href="#trace" data-step="3" aria-label="A / Insert — inspect the duplicate refund">A / INSERT</a>
+        <figcaption>
+          <span id="key"><span>Request A</span><span>Request B</span></span>
+          <span class="inspect">Inspect columns ↔</span>
+          <output for="ordering"></output>
+        </figcaption>
+      </figure>
+    </div>
+    <div class="abstract spread">
+      <h1>Deterministic verification<br>of concurrent software.</h1>
+      <p>Seria varies the order of PostgreSQL statements to check application-defined invariants and reproduce race conditions in TypeScript applications.</p>
+    </div>
+
+    <section id="race">
+      <h2><span>01</span> Execution order</h2>
+      <div class="spread study">
+        <div class="narrative">
+          <p class="lead">Two requests with three steps each can interleave in 20 ways.</p>
+          <p>Read the matrix above from top to bottom. Each column preserves the order of steps within each request. Filled cells represent A and blank cells represent B. Seria may explore only a subset of these schedules.</p>
+          <p>Each refund request reads the order, inserts a refund if the status is “paid” and then updates the status. The invariant allows at most one refund per order.</p>
+          <p class="jump">The recorded failure follows <a class="recorded" href="#ordering">column 17</a>. Inspect the <a class="tag b" href="#trace" data-step="1">first insert</a> or the <a class="tag a" href="#trace" data-step="3">duplicate insert</a>.</p>
+        </div>
+        <div id="trace">
+          <div class="caption">Refund example <span>Illustrated replay</span></div>
+          <div class="modes" role="group" aria-label="Choose a schedule" hidden>
+            <button aria-pressed="false">Sequential</button>
+            <button aria-pressed="true">Concurrent</button>
+            <button aria-pressed="false">Agent fix</button>
+          </div>
+          <div class="player" hidden>
+            <div class="controls">
+              <button id="play">Replay</button>
+              <span id="position"></span>
+              <button id="previous" aria-label="Previous statement">←</button>
+              <button id="next" aria-label="Next statement">→</button>
+            </div>
+            <div class="columns"><span>Step</span><span>Actor</span><span>Operation</span><span>Order</span><span>Refunds</span></div>
+            <div class="tracks" role="group" aria-label="Inspect a statement"></div>
+            <div class="state">
+              <span>Order <strong id="status"></strong></span>
+              <span>Refunds <strong id="count"></strong></span>
+              <span id="result"></span>
+            </div>
+            <p id="step" role="status" aria-atomic="true"></p>
+          </div>
+          <p id="story">The ordinary tests pass. When B inserts a refund before updating the order, A can still read “paid” and issue a second refund. Seria reproduced this failure in three replays.</p>
+          <noscript><p>The recorded order was B, B, A, A, A, B. A coding agent combined the conditional update and refund insert in one statement. Neither of the two schedules checked after the fix produced a duplicate.</p></noscript>
+        </div>
       </div>
     </section>
 
-    <section class="race section" id="race" aria-labelledby="case">
-      <div class="race-head">
-        <h2 id="case">The refund race</h2>
-        <div class="modes" role="group" aria-label="Choose a schedule" hidden>
-          <button aria-pressed="false">Sequential</button>
-          <button aria-pressed="true">Concurrent</button>
-          <button aria-pressed="false">Agent fix</button>
-        </div>
-      </div>
-      <div class="experiment" id="trace">
-        <div class="explain">
-          <p class="micro">Illustrated demo · One refund per order</p>
-          <h3 id="outcome">Both requests see a paid order.</h3>
-          <p id="story">B records a refund. Before B updates the order, A reads “paid” and refunds it again. Seria reproduced the failure in all three replays.</p>
-        </div>
-        <div class="player" hidden>
-          <div class="controls">
-            <button id="play">Replay</button>
-            <span id="position"></span>
-            <button id="previous" aria-label="Previous statement">←</button>
-            <button id="next" aria-label="Next statement">→</button>
-          </div>
-          <div class="tracks" role="group" aria-label="Jump to a statement"></div>
-          <div class="state">
-            <span>Order <strong id="status"></strong></span>
-            <span>Refunds <strong id="count"></strong></span>
-            <span id="result"></span>
-          </div>
-          <p id="step" role="status" aria-atomic="true"></p>
-        </div>
-        <noscript><p>The sequential tests pass. In the concurrent run, B reads and inserts, A reads, inserts and updates, then B updates. A coding agent combined the conditional update and refund in one statement. Neither of the two schedules checked after the fix produced a duplicate.</p></noscript>
-      </div>
-    </section>
-
-    <section class="section split" id="how">
-      <div>
-        <div class="rule">
-          <h2>Test the rule.<br>Vary the order.</h2>
-          <p>For a deterministic concurrency test, give Seria two requests and a rule to check in Vitest. Here, each order can have at most one refund.</p>
-          <a class="more" href="/docs/">Read the workflow <span aria-hidden="true">→</span></a>
-        </div>
-      </div>
-      <div>
-        <pre tabindex="0" aria-label="Refund test excerpt"><code><span>const</span> result = <b>await</b> race(
+    <section id="how">
+      <h2><span>02</span> Verification method</h2>
+      <div class="spread">
+        <div>
+          <p class="lead">A race test specifies two requests and a rule about the resulting database state.</p>
+          <p>This Vitest example checks the refunds table for duplicate order IDs. The setup function creates the schema and seeds a paid order.</p>
+          <pre tabindex="0" aria-label="Refund test excerpt"><code><span>const</span> result = <b>await</b> race(
   [refundOrder1, refundOrder1],
   {
     setup,
@@ -102,47 +107,63 @@
     }),
   }
 );</code></pre>
-        <div class="detail">
-          <h3>Control the timing</h3>
-          <p>A PostgreSQL proxy holds each SQL statement until Seria releases it. Seria runs the requests in sequence first, then switches between them and checks your rule after each run.</p>
-          <h3>Replay the failure</h3>
-          <p>Seria repeats a failing order on fresh database copies and saves a confirmed trace in a <code>.equiv</code> file. The trace shows which request read or changed each table, in order.</p>
-          <h3>Check the repair</h3>
-          <p>Run <code>equiv check</code> again after editing the handler. In the refund demo, a coding agent used <code>equiv_check</code> over MCP to find the race and test its patch.</p>
+        </div>
+        <div class="method">
+          <h3>Scheduling</h3>
+          <p>A PostgreSQL proxy holds each SQL statement until Seria releases it. Seria runs the requests in sequence first, then explores other orderings. It checks the invariant after each run.</p>
+          <h3>Reproduction</h3>
+          <p>Seria replays a failing schedule on fresh database copies. When the same violation recurs in all three replays, Seria records the confirmed trace in a <code>.equiv</code> file.</p>
+          <h3>Repair and recheck</h3>
+          <p>Developers can run <code>equiv check</code> again after editing the handler. In the refund example, a coding agent used <code>equiv_check</code> over MCP to find the race and test its patch.</p>
+          <a href="/docs/#workflow">Workflow and supported versions →</a>
         </div>
       </div>
     </section>
 
-    <section class="section split" id="limits">
-      <div>
-        <h2>Read the verdict.</h2>
-        <p>Seria is pre-alpha. Known cases of incorrect <code>CLEAN</code> results still block release.</p>
-        <a class="more" href="/docs/#scope">Review known limits <span aria-hidden="true">→</span></a>
+    <section id="limits">
+      <h2><span>03</span> Interpreting results</h2>
+      <div class="warning">
+        <p class="lead">Incorrect <code>CLEAN</code> verdicts remain a release blocker.</p>
+        <a href="/docs/#scope">Known limits →</a>
       </div>
       <dl>
-        <dt>BUG</dt>
-        <dd>The rule held in sequence and failed the same way in all three replays of a concurrent schedule.</dd>
-        <dt>CLEAN</dt>
-        <dd>No invariant violation was detected in the schedules explored. Limited coverage and known defects mean Seria can miss a race.</dd>
-        <dt>INCONCLUSIVE</dt>
-        <dd>Seria couldn’t establish a reliable result. Inspect the reported reason before drawing a conclusion.</dd>
+        <div>
+          <dt>BUG</dt>
+          <dd>The rule held in sequence and failed the same way in all three replays of a concurrent schedule.</dd>
+          <dd>Inspect the saved trace and rerun the test after a repair.</dd>
+        </div>
+        <div>
+          <dt>CLEAN</dt>
+          <dd>Seria detected no invariant violation in the schedules it explored. It can still miss a race.</dd>
+          <dd>Review coverage and known defects before relying on the result.</dd>
+        </div>
+        <div>
+          <dt>INCONCLUSIVE</dt>
+          <dd>Seria could not establish a reliable result, for example because the replays disagreed.</dd>
+          <dd>Check the reported reason and keep the issue open.</dd>
+        </div>
       </dl>
     </section>
 
-    <section class="section split" id="access">
-      <h2>Bring us a race<br>you can’t reproduce.</h2>
-      <div>
-        <p>We’re inviting TypeScript teams using PostgreSQL and <code>pg</code> into the private pre-alpha. Tell us about a payment, balance or inventory rule you want to test. A short description is enough.</p>
-        <a class="primary" href="mailto:rrkher059@gmail.com?subject=Seria%20design%20partner">Request early access <span aria-hidden="true">↗</span></a>
-        <a class="gmail" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=rrkher059%40gmail.com&amp;su=Seria%20design%20partner">Open in Gmail ↗</a>
+    <section id="access">
+      <h2><span>04</span> Early access</h2>
+      <div class="spread">
+        <p class="lead">We’re looking for design partners who use TypeScript and PostgreSQL.</p>
+        <div>
+          <p>If your team uses <code>pg</code>, email a short description of a payment, balance or inventory rule you’d like to test. You can leave out code and customer data.</p>
+          <div class="contact">
+            <a class="primary" href="mailto:rrkher059@gmail.com?subject=Seria%20design%20partner">rrkher059@gmail.com ↗</a>
+            <a class="gmail" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=rrkher059%40gmail.com&amp;su=Seria%20design%20partner">Open in Gmail ↗</a>
+          </div>
+        </div>
       </div>
     </section>
+    <svg class="endpaper" aria-hidden="true" viewBox="0 0 1118 126"></svg>
   </main>
-  <footer class="wrap">
-    <a href="/" class="brand"><img src="/seria.svg" width="92" height="26" alt="Seria home"></a>
-    <span>Pre-alpha</span>
+  <footer>
+    <a class="home" href="/" aria-label="Seria home"><img src="/symbol.svg" width="32" height="32" alt="">Seria</a>
     <a href="mailto:rrkher059@gmail.com">rrkher059@gmail.com</a>
-    <a href="/docs/">Known limits</a>
+    <a href="/docs/#scope">Known limits</a>
     <a href="https://github.com/rrkher059/equiv-site">Site source ↗</a>
     <a href="/LICENSE">MIT</a>
   </footer>

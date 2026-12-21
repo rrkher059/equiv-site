@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Workflow and known limits — Seria</title>
   <meta name="description" content="Pre-alpha reference for Seria. Supported environments, race tests, verdicts, replay limits and open issues.">
-  <meta name="theme-color" content="#10100f">
+  <meta name="theme-color" content="#f8f6ef">
   <link rel="canonical" href="https://seria.dev/docs/">
   <meta property="og:title" content="Workflow and known limits — Seria">
-  <meta property="og:description" content="Find and replay race conditions in TypeScript backends. See how two requests can refund one order twice, and how a coding agent repaired the example.">
+  <meta property="og:description" content="Seria explores PostgreSQL statement orderings, checks application-defined invariants and reproduces race conditions in TypeScript backends.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://seria.dev/docs/">
   <meta property="og:image" content="https://seria.dev/share.png">
-  <meta property="og:image:alt" content="Seria. One order. Two refunds. Two interleaved request paths.">
+  <meta property="og:image:alt" content="Seria and a matrix of twenty possible schedules for two three-step requests.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
@@ -20,16 +20,18 @@
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="wrap">
-    <a href="/" class="brand"><img src="/seria.svg" width="108" height="30" alt="Seria home"></a>
+  <header>
+    <a class="home" href="/" aria-label="Seria home">
+      <img src="/symbol.svg" width="32" height="32" alt="">
+      <span>Seria</span>
+    </a>
     <nav aria-label="Main">
-      <a href="/#race">Demo</a>
-      <a href="/#how">How it works</a>
-      <a href="/docs/" aria-current="page">Docs</a>
+      <a href="/#race">Example</a>
+      <a href="/docs/" aria-current="page">Reference</a>
+      <a class="access" href="/#access">Early access <span aria-hidden="true">↓</span></a>
     </nav>
-    <a class="access" href="/#access">Early access <span aria-hidden="true">↗</span></a>
   </header>
-  <main id="main" class="wrap">
+  <main id="main">
     <article class="docs">
       <p class="micro">Pre-alpha reference</p>
       <h1>Workflow and known limits</h1>
@@ -61,11 +63,10 @@
       <a class="more" href="/#race">← Explore the refund race</a>
     </article>
   </main>
-  <footer class="wrap">
-    <a href="/" class="brand"><img src="/seria.svg" width="92" height="26" alt="Seria home"></a>
-    <span>Pre-alpha</span>
+  <footer>
+    <a class="home" href="/" aria-label="Seria home"><img src="/symbol.svg" width="32" height="32" alt="">Seria</a>
     <a href="mailto:rrkher059@gmail.com">rrkher059@gmail.com</a>
-    <a href="/docs/">Known limits</a>
+    <a href="/docs/#scope">Known limits</a>
     <a href="https://github.com/rrkher059/equiv-site">Site source ↗</a>
     <a href="/LICENSE">MIT</a>
   </footer>
