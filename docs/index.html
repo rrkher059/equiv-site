@@ -3,51 +3,71 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#000000">
-  <meta name="description" content="Equiv documentation: supported environments, verification behavior, and known limits.">
-  <title>Equiv Docs</title>
-  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
-  <link rel="stylesheet" href="../styles.css">
+  <title>Workflow and known limits — Seria</title>
+  <meta name="description" content="Pre-alpha reference for Seria. Supported environments, race tests, verdicts, replay limits and open issues.">
+  <meta name="theme-color" content="#10100f">
+  <link rel="canonical" href="https://seria.dev/docs/">
+  <meta property="og:title" content="Workflow and known limits — Seria">
+  <meta property="og:description" content="Find and replay race conditions in TypeScript backends. See how two requests can refund one order twice, and how a coding agent repaired the example.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://seria.dev/docs/">
+  <meta property="og:image" content="https://seria.dev/share.png">
+  <meta property="og:image:alt" content="Seria. One order. Two refunds. Two interleaved request paths.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <header class="topbar wrap">
-    <a class="brand" href="../index.html" aria-label="Equiv home">equiv</a>
-    <span class="release">DOCUMENTATION</span>
-    <nav aria-label="Main navigation"><a href="../index.html">Home</a></nav>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="wrap">
+    <a href="/" class="brand"><img src="/seria.svg" width="108" height="30" alt="Seria home"></a>
+    <nav aria-label="Main">
+      <a href="/#race">Demo</a>
+      <a href="/#how">How it works</a>
+      <a href="/docs/" aria-current="page">Docs</a>
+    </nav>
+    <a class="access" href="/#access">Early access <span aria-hidden="true">↗</span></a>
   </header>
-  <main class="wrap docs-main">
-    <p class="docs-kicker">Equiv / Reference</p>
-    <h1 class="docs-title">Known limits</h1>
-    <p class="docs-intro">Equiv checks TypeScript backend handlers that use PostgreSQL. This page describes the stated compatibility boundary and the limits to keep in mind while evaluating a result.</p>
-
-    <section class="docs-section" aria-labelledby="supported">
+  <main id="main" class="wrap">
+    <article class="docs">
+      <p class="micro">Pre-alpha reference</p>
+      <h1>Workflow and known limits</h1>
+      <p>Seria tests whether two requests can break a rule you define about database state. Incorrect <code>CLEAN</code> verdicts remain an open release blocker. Use the pre-alpha for investigation only.</p>
       <h2 id="supported">Supported environment</h2>
-      <dl class="spec-list">
-        <div><dt>Runtime</dt><dd>TypeScript on Node.js 24 or later</dd></div>
-        <div><dt>Database</dt><dd>PostgreSQL 16 and 18</dd></div>
-        <div><dt>Drivers and query layers</dt><dd><code>node-postgres</code>, Drizzle, Kysely, and Prisma using <code>adapter-pg</code></dd></div>
-        <div><dt>Execution</dt><dd>Runs locally. No telemetry.</dd></div>
-      </dl>
-    </section>
-
-    <section class="docs-section" aria-labelledby="verdicts">
-      <h2 id="verdicts">Interpreting a result</h2>
-      <p><span class="verdict bug">BUG</span> means a failing invariant reproduced on all three isolated database-clone replays.</p>
-      <p><span class="verdict inconclusive">INCONCLUSIVE</span> means Equiv could not confirm the failure reliably. Treat it as unresolved, not as a clean result.</p>
-      <p>A saved replay trace records the statement ordering Equiv observed. Use it to inspect the interleaving and reproduce the issue while changing the handler.</p>
-    </section>
-
-    <section class="docs-section" aria-labelledby="scope">
-      <h2 id="scope">Scope notes</h2>
       <ul>
-        <li>Compatibility outside the runtime, PostgreSQL versions, and driver integrations listed above is not stated here.</li>
-        <li>Equiv focuses on concurrency and invariant failures visible through the supported PostgreSQL path; it is not a general correctness or security proof.</li>
-        <li>Pre-alpha software may change. Review traces and application behavior before relying on a result.</li>
+        <li>TypeScript, Node.js 24 or later and Vitest 5.</li>
+        <li>Disposable PostgreSQL 16 or 18 with permission to create databases. Tests run locally on fresh database copies.</li>
+        <li>Use node-postgres (<code>pg.Pool</code>, tested with pg 8.23). Other drivers and ORM integrations are outside the supported scope.</li>
       </ul>
-    </section>
-
-    <p class="docs-back"><a href="../index.html">← Back to Equiv</a></p>
+      <h2 id="workflow">Run a race test</h2>
+      <p>Seria was formerly Equiv. The private pre-alpha still uses <code>equiv</code> for its package and commands. The steps below assume a configured project with early access.</p>
+      <ol>
+        <li>In a <code>*.race.test.ts</code> file, pass two request functions to <code>race()</code>. Send their queries through the test proxy. Use <code>setup</code> to create the schema and seed the data.</li>
+        <li>Define an invariant such as <code>oneEffectPerKey</code> on the refunds table keyed by order ID. Use stable identifiers so violations can be compared across replays.</li>
+        <li>Run <code>equiv check</code>. The scheduler controls when each statement reaches PostgreSQL. By default it tries up to two forced switches between requests within a ten-second exploration budget.</li>
+        <li>Inspect the statement order and the violated rule, edit the handler and rerun the check. For an agent, <code>equiv mcp</code> exposes the <code>equiv_check</code> tool.</li>
+      </ol>
+      <h2 id="verdicts">Interpreting results</h2>
+      <p><code>BUG</code> means the sequential baseline passed and the same violation reproduced in three out of three isolated replays. A saved <code>.equiv</code> trace records the ordering. Replay happens inside the check. Standalone <code>equiv replay</code> and an MCP replay tool are unavailable.</p>
+      <p><code>CLEAN</code> means no invariant violation was detected in explored schedules. Check how many ran and whether exploration stopped early. <code>INCONCLUSIVE</code> means the result is unresolved, for instance when successive replays disagree.</p>
+      <h2 id="scope">Known limits</h2>
+      <ul>
+        <li>Pre-release testing found false <code>CLEAN</code> results involving session settings, connection reuse, backend process IDs and some application error handling. A passing check cannot certify a release.</li>
+        <li>Only statements routed through the proxy are scheduled. External payment services and other side effects are outside the replay. Use isolated test data and stub external services.</li>
+        <li>The app-to-proxy connection does not support TLS or GSS encryption. The proxy also excludes replication connections.</li>
+        <li>Changing identifiers or SQL text across attempts can prevent confirmation. Exploration is bounded and covers only the supplied actors, data and rules.</li>
+      </ul>
+      <a class="more" href="/#race">← Explore the refund race</a>
+    </article>
   </main>
-  <footer class="footer wrap"><span>Equiv / Documentation</span><span class="copyright">© 2026 Equiv</span></footer>
+  <footer class="wrap">
+    <a href="/" class="brand"><img src="/seria.svg" width="92" height="26" alt="Seria home"></a>
+    <span>Pre-alpha</span>
+    <a href="mailto:rrkher059@gmail.com">rrkher059@gmail.com</a>
+    <a href="/docs/">Known limits</a>
+    <a href="https://github.com/rrkher059/equiv-site">Site source ↗</a>
+    <a href="/LICENSE">MIT</a>
+  </footer>
 </body>
 </html>

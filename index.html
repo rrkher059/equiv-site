@@ -3,101 +3,148 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#000000">
-  <meta name="description" content="Equiv is a deterministic concurrency and invariant verifier for TypeScript and PostgreSQL.">
-  <title>Equiv</title>
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="stylesheet" href="styles.css">
+  <title>Seria — Concurrency testing for TypeScript and PostgreSQL</title>
+  <meta name="description" content="Find and replay race conditions in TypeScript backends. See how two requests can refund one order twice, and how a coding agent repaired the example.">
+  <meta name="theme-color" content="#10100f">
+  <link rel="canonical" href="https://seria.dev/">
+  <meta property="og:title" content="Seria — Concurrency testing for TypeScript and PostgreSQL">
+  <meta property="og:description" content="Find and replay race conditions in TypeScript backends. See how two requests can refund one order twice, and how a coding agent repaired the example.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://seria.dev/">
+  <meta property="og:image" content="https://seria.dev/share.png">
+  <meta property="og:image:alt" content="Seria. One order. Two refunds. Two interleaved request paths.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/paths.js"></script>
+  <script type="module" src="/race.js"></script>
 </head>
 <body>
-  <header class="topbar wrap">
-    <a class="brand" href="#top" aria-label="Equiv home">equiv</a>
-    <span class="release"><a href="LICENSE">MIT</a> · Pre-alpha</span>
-    <nav aria-label="Main navigation">
-      <a class="github-link" href="about:blank"><svg class="github-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .6a7.4 7.4 0 0 0-2.34 14.42c.37.07.5-.16.5-.36v-1.4c-2.05.45-2.48-.87-2.48-.87-.34-.85-.82-1.08-.82-1.08-.67-.46.05-.45.05-.45.74.05 1.13.76 1.13.76.66 1.12 1.72.8 2.14.61.07-.48.26-.8.47-.99-1.64-.19-3.37-.82-3.37-3.65 0-.81.29-1.47.76-1.99-.08-.19-.33-.94.07-1.96 0 0 .62-.2 2.04.76a7.1 7.1 0 0 1 3.72 0c1.42-.96 2.04-.76 2.04-.76.4 1.02.15 1.77.07 1.96.48.52.76 1.18.76 1.99 0 2.84-1.73 3.46-3.38 3.64.27.23.5.68.5 1.37v2.03c0 .2.14.43.51.36A7.4 7.4 0 0 0 8 .6Z"/></svg>GitHub</a>
-      <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=rrkher059%40gmail.com" target="_blank" rel="noopener noreferrer">Contact</a>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="wrap">
+    <a href="/" class="brand"><img src="/seria.svg" width="108" height="30" alt="Seria home"></a>
+    <nav aria-label="Main">
+      <a href="/#race">Demo</a>
+      <a href="/#how">How it works</a>
+      <a href="/docs/">Docs</a>
     </nav>
+    <a class="access" href="/#access">Early access <span aria-hidden="true">↗</span></a>
   </header>
-
-  <main id="top" class="wrap">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-mark" aria-label="Equiv">equiv<span class="mark-rule" aria-hidden="true">/</span></div>
-      <p class="lede">Equiv is a deterministic concurrency and invariant verifier for TypeScript + PostgreSQL. It runs your existing Vitest handlers through a Postgres wire proxy, explores dangerous SQL interleavings, and hands your coding agent the exact 6-line trace to fix it.</p>
-      <div class="actions">
-        <div class="cli" aria-label="Install command">
-          <code>npx equiv check</code>
-          <button class="copy" type="button" aria-label="Copy npx equiv check to clipboard" data-copy="npx equiv check">Copy</button>
+  <main id="main" class="wrap">
+    <section class="hero">
+      <div class="intro">
+        <h1>One order.<br>Two refunds.</h1>
+        <p>Seria finds race conditions in TypeScript and PostgreSQL. Get a reproducible trace for you and your coding agent.</p>
+        <div class="actions">
+          <a class="primary" href="#access">Become a design partner <span aria-hidden="true">↗</span></a>
+          <a href="#race">See the race <span aria-hidden="true">↓</span></a>
         </div>
-        <a class="button" href="about:blank">View on GitHub <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="threads">
+        <canvas aria-hidden="true"></canvas>
+        <a class="tag b" href="#trace" data-step="1" aria-label="B / Insert — inspect the first refund">B / INSERT</a>
+        <a class="tag a" href="#trace" data-step="3" aria-label="A / Insert — inspect the duplicate refund">A / INSERT</a>
       </div>
     </section>
 
-    <section class="trace-section" aria-labelledby="trace-heading">
-      <div class="section-label"><h2 id="trace-heading" class="visually-hidden">Example trace</h2><span>Example trace</span></div>
-      <div class="terminal" role="region" aria-label="Example Equiv bug trace">
-        <div class="terminal-head"><span class="verdict bug">BUG</span><span>confirmed 3/3 replays in 4.2s</span></div>
-        <p class="invariant">Invariant broken: one refund per order</p>
-        <pre><code>  1. [Actor A]  SELECT refunded FROM orders WHERE id = $1   -&gt; false
-  2. [Actor B]  SELECT refunded FROM orders WHERE id = $1   -&gt; false
-  3. [Actor A]  UPDATE orders SET refunded = true ...       -&gt; COMMIT
-  4. [Actor B]  UPDATE orders SET refunded = true ...       -&gt; COMMIT</code></pre>
-        <p class="replay">Replay saved: <code>.equiv/double-refund.equiv</code></p>
-        <p class="hint">Fix hint: lock the row with <code>SELECT ... FOR UPDATE</code> before checking state.</p>
+    <section class="race section" id="race" aria-labelledby="case">
+      <div class="race-head">
+        <h2 id="case">The refund race</h2>
+        <div class="modes" role="group" aria-label="Choose a schedule" hidden>
+          <button aria-pressed="false">Sequential</button>
+          <button aria-pressed="true">Concurrent</button>
+          <button aria-pressed="false">Agent fix</button>
+        </div>
       </div>
-      <div id="demo-slot" class="demo-slot" aria-label="Video placeholder">
-        <p>60s MCP + Cursor/Claude demo — drop video/GIF here</p>
+      <div class="experiment" id="trace">
+        <div class="explain">
+          <p class="micro">Illustrated demo · One refund per order</p>
+          <h3 id="outcome">Both requests see a paid order.</h3>
+          <p id="story">B records a refund. Before B updates the order, A reads “paid” and refunds it again. Seria reproduced the failure in all three replays.</p>
+        </div>
+        <div class="player" hidden>
+          <div class="controls">
+            <button id="play">Replay</button>
+            <span id="position"></span>
+            <button id="previous" aria-label="Previous statement">←</button>
+            <button id="next" aria-label="Next statement">→</button>
+          </div>
+          <div class="tracks" role="group" aria-label="Jump to a statement"></div>
+          <div class="state">
+            <span>Order <strong id="status"></strong></span>
+            <span>Refunds <strong id="count"></strong></span>
+            <span id="result"></span>
+          </div>
+          <p id="step" role="status" aria-atomic="true"></p>
+        </div>
+        <noscript><p>The sequential tests pass. In the concurrent run, B reads and inserts, A reads, inserts and updates, then B updates. A coding agent combined the conditional update and refund in one statement. Neither of the two schedules checked after the fix produced a duplicate.</p></noscript>
       </div>
     </section>
 
-    <section class="how" aria-labelledby="how-heading">
-      <article class="how-row how-row-one">
-        <span class="row-number">1</span>
-        <div><h3>Wire-Level Determinism</h3><p><code>node:net</code> PostgreSQL wire proxy (~0.07 ms/statement measured overhead on PG 16 &amp; 18) with no LLM ever deciding a verdict.</p></div>
-      </article>
-      <article class="how-row how-row-two">
-        <span class="row-number">2</span>
-        <div><h3>Zero False Positives</h3><p>Every failure must reproduce 3/3 times on isolated database clones before Equiv reports <span class="verdict bug">BUG</span>. Anything uncertain reports <span class="verdict inconclusive">INCONCLUSIVE</span>.</p></div>
-      </article>
-      <article class="how-row how-row-three">
-        <span class="row-number">3</span>
-        <div><h3>Built for Coding Agents</h3><p>Exposes <code>equiv_check</code> and <code>equiv_replay</code> over MCP so agents self-correct race conditions and idempotency bugs before a human reviews the PR.</p></div>
-      </article>
+    <section class="section split" id="how">
+      <div>
+        <div class="rule">
+          <h2>Test the rule.<br>Vary the order.</h2>
+          <p>For a deterministic concurrency test, give Seria two requests and a rule to check in Vitest. Here, each order can have at most one refund.</p>
+          <a class="more" href="/docs/">Read the workflow <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <div>
+        <pre tabindex="0" aria-label="Refund test excerpt"><code><span>const</span> result = <b>await</b> race(
+  [refundOrder1, refundOrder1],
+  {
+    setup,
+    invariant: oneEffectPerKey({
+      table: <i>"refunds"</i>,
+      key: <i>"order_id"</i>,
+      description: <i>"one refund per order"</i>,
+    }),
+  }
+);</code></pre>
+        <div class="detail">
+          <h3>Control the timing</h3>
+          <p>A PostgreSQL proxy holds each SQL statement until Seria releases it. Seria runs the requests in sequence first, then switches between them and checks your rule after each run.</p>
+          <h3>Replay the failure</h3>
+          <p>Seria repeats a failing order on fresh database copies and saves a confirmed trace in a <code>.equiv</code> file. The trace shows which request read or changed each table, in order.</p>
+          <h3>Check the repair</h3>
+          <p>Run <code>equiv check</code> again after editing the handler. In the refund demo, a coding agent used <code>equiv_check</code> over MCP to find the race and test its patch.</p>
+        </div>
+      </div>
     </section>
 
-    <section id="limits" class="scope" aria-labelledby="scope-heading">
-      <h2 id="scope-heading" class="section-title visually-hidden">Project scope</h2>
-      <div class="scope-grid">
-        <div class="scope-column">
-          <h3>What's Supported</h3>
-          <ul>
-            <li>TypeScript + Node 24+</li>
-            <li><code>node-postgres</code> / Drizzle / Kysely / Prisma <code>adapter-pg</code></li>
-            <li>PostgreSQL 16 &amp; 18</li>
-            <li>No telemetry; runs 100% locally</li>
-          </ul>
-        </div>
-        <div class="scope-column limits-column">
-          <h3>Known Limits</h3>
-          <p>Pre-alpha. Support is limited to the listed TypeScript, driver, and PostgreSQL versions.</p>
-          <a href="docs/">Read known limits <span aria-hidden="true">↗</span></a>
-        </div>
+    <section class="section split" id="limits">
+      <div>
+        <h2>Read the verdict.</h2>
+        <p>Seria is pre-alpha. Known cases of incorrect <code>CLEAN</code> results still block release.</p>
+        <a class="more" href="/docs/#scope">Review known limits <span aria-hidden="true">→</span></a>
+      </div>
+      <dl>
+        <dt>BUG</dt>
+        <dd>The rule held in sequence and failed the same way in all three replays of a concurrent schedule.</dd>
+        <dt>CLEAN</dt>
+        <dd>No invariant violation was detected in the schedules explored. Limited coverage and known defects mean Seria can miss a race.</dd>
+        <dt>INCONCLUSIVE</dt>
+        <dd>Seria couldn’t establish a reliable result. Inspect the reported reason before drawing a conclusion.</dd>
+      </dl>
+    </section>
+
+    <section class="section split" id="access">
+      <h2>Bring us a race<br>you can’t reproduce.</h2>
+      <div>
+        <p>We’re inviting TypeScript teams using PostgreSQL and <code>pg</code> into the private pre-alpha. Tell us about a payment, balance or inventory rule you want to test. A short description is enough.</p>
+        <a class="primary" href="mailto:rrkher059@gmail.com?subject=Seria%20design%20partner">Request early access <span aria-hidden="true">↗</span></a>
+        <a class="gmail" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=rrkher059%40gmail.com&amp;su=Seria%20design%20partner">Open in Gmail ↗</a>
       </div>
     </section>
   </main>
-
-  <footer class="footer wrap">
-    <a href="LICENSE">MIT License</a>
-    <a class="github-link" href="about:blank"><svg class="github-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .6a7.4 7.4 0 0 0-2.34 14.42c.37.07.5-.16.5-.36v-1.4c-2.05.45-2.48-.87-2.48-.87-.34-.85-.82-1.08-.82-1.08-.67-.46.05-.45.05-.45.74.05 1.13.76 1.13.76.66 1.12 1.72.8 2.14.61.07-.48.26-.8.47-.99-1.64-.19-3.37-.82-3.37-3.65 0-.81.29-1.47.76-1.99-.08-.19-.33-.94.07-1.96 0 0 .62-.2 2.04.76a7.1 7.1 0 0 1 3.72 0c1.42-.96 2.04-.76 2.04-.76.4 1.02.15 1.77.07 1.96.48.52.76 1.18.76 1.99 0 2.84-1.73 3.46-3.38 3.64.27.23.5.68.5 1.37v2.03c0 .2.14.43.51.36A7.4 7.4 0 0 0 8 .6Z"/></svg>GitHub</a>
-    <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=rrkher059%40gmail.com" target="_blank" rel="noopener noreferrer">Contact the author</a>
-    <span class="copyright">© 2026 Equiv</span>
+  <footer class="wrap">
+    <a href="/" class="brand"><img src="/seria.svg" width="92" height="26" alt="Seria home"></a>
+    <span>Pre-alpha</span>
+    <a href="mailto:rrkher059@gmail.com">rrkher059@gmail.com</a>
+    <a href="/docs/">Known limits</a>
+    <a href="https://github.com/rrkher059/equiv-site">Site source ↗</a>
+    <a href="/LICENSE">MIT</a>
   </footer>
-  <script>
-    const copyButton = document.querySelector('.copy');
-    copyButton.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(copyButton.dataset.copy); copyButton.textContent = 'Copied'; }
-      catch { copyButton.textContent = 'Copy unavailable'; }
-      window.setTimeout(() => { copyButton.textContent = 'Copy'; }, 1600);
-    });
-  </script>
 </body>
 </html>
