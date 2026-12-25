@@ -43,15 +43,15 @@
         <li>Use node-postgres (<code>pg.Pool</code>, tested with pg 8.23). Other drivers and ORM integrations are outside the supported scope.</li>
       </ul>
       <h2 id="workflow">Run a race test</h2>
-      <p>Seria was formerly Equiv. The private pre-alpha still uses <code>equiv</code> for its package and commands. The steps below assume a configured project with early access.</p>
+      <p>The steps below assume a configured project with early access.</p>
       <ol>
         <li>In a <code>*.race.test.ts</code> file, pass two request functions to <code>race()</code>. Send their queries through the test proxy. Use <code>setup</code> to create the schema and seed the data.</li>
         <li>Define an invariant such as <code>oneEffectPerKey</code> on the refunds table keyed by order ID. Use stable identifiers so violations can be compared across replays.</li>
-        <li>Run <code>equiv check</code>. The scheduler controls when each statement reaches PostgreSQL. By default it tries up to two forced switches between requests within a ten-second exploration budget.</li>
-        <li>Inspect the statement order and the violated rule, edit the handler and rerun the check. For an agent, <code>equiv mcp</code> exposes the <code>equiv_check</code> tool.</li>
+        <li>Run <code>seria check</code>. The scheduler controls when each statement reaches PostgreSQL. By default it tries up to two forced switches between requests within a ten-second exploration budget.</li>
+        <li>Inspect the statement order and the violated rule, edit the handler and rerun the check. For an agent, <code>seria mcp</code> exposes the <code>seria_check</code> tool.</li>
       </ol>
       <h2 id="verdicts">Interpreting results</h2>
-      <p><code>BUG</code> means the sequential baseline passed and the same violation reproduced in three out of three isolated replays. A saved <code>.equiv</code> trace records the ordering. Replay happens inside the check. Standalone <code>equiv replay</code> and an MCP replay tool are unavailable.</p>
+      <p><code>BUG</code> means the sequential baseline passed and the same violation reproduced in three out of three isolated replays. A saved <code>.seria</code> trace records the ordering. Replay happens inside the check. Standalone <code>seria replay</code> and an MCP replay tool are unavailable.</p>
       <p><code>CLEAN</code> means no invariant violation was detected in explored schedules. Check how many ran and whether exploration stopped early. <code>INCONCLUSIVE</code> means the result is unresolved, for instance when successive replays disagree.</p>
       <h2 id="scope">Known limits</h2>
       <ul>

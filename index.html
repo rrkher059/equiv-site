@@ -112,9 +112,9 @@
           <h3>Scheduling</h3>
           <p>A PostgreSQL proxy holds each SQL statement until Seria releases it. Seria runs the requests in sequence first, then explores other orderings. It checks the invariant after each run.</p>
           <h3>Reproduction</h3>
-          <p>Seria replays a failing schedule on fresh database copies. When the same violation recurs in all three replays, Seria records the confirmed trace in a <code>.equiv</code> file.</p>
+          <p>Seria replays a failing schedule on fresh database copies. When the same violation recurs in all three replays, Seria records the confirmed trace in a <code>.seria</code> file.</p>
           <h3>Repair and recheck</h3>
-          <p>Developers can run <code>equiv check</code> again after editing the handler. In the refund example, a coding agent used <code>equiv_check</code> over MCP to find the race and test its patch.</p>
+          <p>Developers can run <code>seria check</code> again after editing the handler. In the refund example, a coding agent used <code>seria_check</code> over MCP to find the race and test its patch.</p>
           <a href="/docs/#workflow">Workflow and supported versions →</a>
         </div>
       </div>
